@@ -1,0 +1,1 @@
+FAKEROOT_OVERRIDE_SRCDIR = /home/datbt11/tee-hardware/hardware/chipyard/software/firemarshal/boards/firechip/distros/br/fakeroot-1.31

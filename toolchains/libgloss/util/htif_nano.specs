@@ -1,0 +1,30 @@
+# Equivalent to:
+#   -mcmodel=medany
+#   -Wl,--start-group -lc_nano -lnosys -Wl,--end-group -lgcc
+#   -static -nostartfiles -T htif.ld -Wl,--defsym=end=_end
+
+%include <nano.specs>
+
+%rename cc1        htif_nano_cc1
+%rename link       htif_nano_link
+%rename startfile  htif_nano_startfile
+%rename endfile    htif_nano_endfile
+
+*cc1:
+%(htif_nano_cc1) -mcmodel=medany
+
+# Không dùng htif: luôn chọn nosys (stub) thay cho bất kỳ libgloss htif nào
+*nano_libgloss:
+-lnosys
+
+# Link: thay mọi -lgloss/-lgloss_htif bằng -lnosys, dùng linker script không HTIF
+*link:
+%(htif_nano_link) \
+ %:replace-outfile(-lgloss -lnosys) \
+ %:replace-outfile(-lgloss_htif -lnosys) \
+ -T htif.ld%s -static -nostartfiles -Wl,--defsym=end=_end
+
+# Không kéo startfiles mặc định; bạn tự cung cấp crt0.S trong project (nếu có)
+*startfile:
+
+*endfile:
